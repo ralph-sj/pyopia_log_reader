@@ -219,6 +219,27 @@ with tab_dist:
             fig.update_layout(height=360, bargap=0.05)
             st.plotly_chart(fig, use_container_width=True)
 
+    st.subheader("Cumulative distribution of particles per image")
+    if measured.empty:
+        st.info("No particle measurements to plot.")
+    else:
+        fig = px.ecdf(
+            measured, x="particles", ecdfnorm="percent", markers=True,
+            labels={"particles": "Particles found",
+                    "percent": "% of images at or below"},
+        )
+        fig.update_traces(line=dict(width=2))
+        fig.update_layout(
+            height=380,
+            yaxis_title="% of images at or below",
+            yaxis=dict(range=[0, 100]),
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.caption(
+            "Read off any particle count to see the percentage of images with "
+            "that many particles or fewer (the empirical cumulative distribution)."
+        )
+
     st.subheader("Summary statistics")
     cols = ["duration_s", "particles", "saturation_pct", "lag_s", "queue_backlog"]
     summary = view[cols].describe().T[["count", "mean", "std", "min", "50%", "max"]]
