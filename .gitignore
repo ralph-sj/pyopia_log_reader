@@ -1,0 +1,36 @@
+# Data
+sample_data
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Local data & outputs (keep sample_data/ tracked)
+*.nc
+processed/
+roi/
+logs/
+*.log
+!sample_data/*.log
