@@ -240,6 +240,41 @@ with tab_dist:
             "that many particles or fewer (the empirical cumulative distribution)."
         )
 
+    st.subheader("Cumulative share of total particles")
+    if measured.empty:
+        st.info("No particle measurements to plot.")
+    else:
+        # For each particle count, what fraction of ALL particles live in
+        # images with that many particles or fewer (a particle-weighted CDF).
+        grouped = (
+            measured.groupby("particles")["particles"]
+            .sum()
+            .sort_index()
+        )
+        cum_pct = grouped.cumsum() / grouped.sum() * 100
+        weighted = pd.DataFrame(
+            {"particles": cum_pct.index, "cum_particle_pct": cum_pct.values}
+        )
+        fig = px.line(
+            weighted, x="particles", y="cum_particle_pct", markers=True,
+            labels={"particles": "Particles found",
+                    "cum_particle_pct": "% of all particles at or below"},
+        )
+        fig.update_traces(line=dict(width=2))
+        fig.update_layout(
+            height=380,
+            yaxis_title="% of all particles at or below",
+            yaxis=dict(range=[0, 100]),
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.caption(
+            "Particle-weighted cumulative distribution: read off a particle "
+            "count to see what percentage of the total particle population is "
+            "contained in images with that many particles or fewer. Compared "
+            "with the chart above, this is pulled towards the high-count images "
+            "because they hold disproportionately many particles."
+        )
+
     st.subheader("Summary statistics")
     cols = ["duration_s", "particles", "saturation_pct", "lag_s", "queue_backlog"]
     summary = view[cols].describe().T[["count", "mean", "std", "min", "50%", "max"]]
